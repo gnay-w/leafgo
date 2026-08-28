@@ -1,0 +1,7 @@
+# 由工具与本地构建生成，勿提交
+coverage.out
+coverage.html
+*.exe
+*.test
+bin/
+dist/
