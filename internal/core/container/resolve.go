@@ -1,4 +1,4 @@
-// resolve.go — Resolver 与实例创建。
+// Package container 的 resolve.go：Resolver 与实例创建。
 //
 // 契约见 docs/core-ioc.md。
 package container

@@ -1,7 +1,6 @@
-// container_test.go — 针对 core 门面与 api.Container 的黑盒测试（登记 / 启停 / 获取）。
+// Package core_test 的 container_test.go：门面登记/启停/获取黑盒测试。
 //
-// 路径镜像生产代码；布局与覆盖率见 docs/testing.md。
-// 契约见 docs/core-ioc.md。
+// 布局见 docs/testing.md；契约见 docs/core-ioc.md。
 package core_test
 
 import (

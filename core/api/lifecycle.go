@@ -1,4 +1,4 @@
-// lifecycle.go — 启停、校验与业务对象回调接口。
+// Package api 的 lifecycle.go：启停、校验与业务回调接口。
 //
 // 契约见 docs/core-ioc.md。
 package api

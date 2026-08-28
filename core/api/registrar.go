@@ -1,4 +1,4 @@
-// registrar.go — 启动前显式登记能力。
+// Package api 的 registrar.go：Registrar 接口定义。
 //
 // 契约见 docs/core-ioc.md。
 package api

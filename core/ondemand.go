@@ -1,6 +1,6 @@
-// ondemand.go — OnDemand：需要时再向 Resolver 取依赖。
+// Package core 的 ondemand.go：OnDemand 延迟向 Resolver 取依赖。
 //
-// 用于破环与按需获取；契约见 docs/core-ioc.md。
+// 契约见 docs/core-ioc.md。
 package core
 
 import (

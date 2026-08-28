@@ -1,4 +1,4 @@
-// get.go — 包级泛型 Get，基于 api.Resolver。
+// Package core 的 get.go：包级泛型 Get（基于 api.Resolver）。
 //
 // 契约见 docs/core-ioc.md。
 package core

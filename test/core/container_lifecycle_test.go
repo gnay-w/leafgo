@@ -1,6 +1,6 @@
-// container_lifecycle_test.go — Container 启停、冻结登记、Stop 拒 Get 等契约测试。
+// Package core_test 的 container_lifecycle_test.go：启停冻结与依赖等契约测试。
 //
-// 契约见 docs/core-ioc.md；测试布局见 docs/testing.md。
+// 布局见 docs/testing.md；契约见 docs/core-ioc.md。
 package core_test
 
 import (

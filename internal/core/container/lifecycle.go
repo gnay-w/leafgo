@@ -1,4 +1,4 @@
-// lifecycle.go — Start / Stop / Validate 实现。
+// Package container 的 lifecycle.go：Start / Stop / Validate 实现。
 //
 // 契约见 docs/core-ioc.md。
 package container

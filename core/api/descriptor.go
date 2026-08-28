@@ -1,6 +1,6 @@
-// descriptor.go — 对外可见的登记描述（钩子与文档用）。
+// Package api 的 descriptor.go：对外可见的登记描述。
 //
-// 完整创建细节在实现包内部；契约见 docs/core-ioc.md。
+// 契约见 docs/core-ioc.md。
 package api
 
 import "reflect"

@@ -1,6 +1,6 @@
-// new.go — 构造默认 IoC 实现并返回 api.Container。
+// Package core 的 new.go：构造默认实现并返回 api.Container。
 //
-// 不包含登记/解析算法；实现位于 internal/core/container。
+// 算法在 internal/core/container；结构见 docs/code-structure.md。
 package core
 
 import (

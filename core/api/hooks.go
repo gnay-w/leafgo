@@ -1,6 +1,6 @@
-// hooks.go — 实例生命周期钩子小接口（对标 BeanPostProcessor 族）。
+// Package api 的 hooks.go：实例生命周期钩子小接口。
 //
-// 实现方只实现关心的接口即可；契约见 docs/core-ioc.md。
+// 契约见 docs/core-ioc.md。
 package api
 
 // InstanceHook 标记实例钩子；具体能力由嵌入的小接口表达。

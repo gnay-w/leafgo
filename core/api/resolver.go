@@ -1,4 +1,4 @@
-// resolver.go — 按类型解析实例的能力（支撑包级 Get）。
+// Package api 的 resolver.go：按类型解析实例的 Resolver。
 //
 // 契约见 docs/core-ioc.md。
 package api

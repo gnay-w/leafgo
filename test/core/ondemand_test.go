@@ -1,4 +1,4 @@
-// ondemand_test.go — OnDemand 延迟解析黑盒测试。
+// Package core_test 的 ondemand_test.go：OnDemand 延迟解析黑盒测试。
 //
 // 契约见 docs/core-ioc.md。
 package core_test

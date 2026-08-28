@@ -1,4 +1,4 @@
-// register.go — Registrar 实现：显式登记。
+// Package container 的 register.go：Registrar 显式登记实现。
 //
 // 契约见 docs/core-ioc.md。
 package container

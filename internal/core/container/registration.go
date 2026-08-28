@@ -1,4 +1,4 @@
-// registration.go — 内部登记项（含构造与实例）。
+// Package container 的 registration.go：内部登记项与从构造函数解析。
 //
 // 公开视图见 api.Descriptor。
 package container

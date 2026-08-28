@@ -1,4 +1,4 @@
-// scope.go — 实例作用域枚举。
+// Package api 的 scope.go：实例作用域枚举。
 //
 // 契约见 docs/core-ioc.md。
 package api

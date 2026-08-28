@@ -1,6 +1,6 @@
 // Package container 是 IoC 的默认实现（产品名 container）。
 //
-// 仅供门面 core 装配；仓外勿依赖本包。契约见 docs/core-ioc.md。
+// 本文件含结构体、New 与配置；仓外勿依赖。契约见 docs/core-ioc.md。
 package container
 
 import (
