@@ -8,10 +8,12 @@
 | 操作 | 命令 |
 |---|---|
 | 文档 / Notes / skill 壳门 | `bash scripts/agent-gates/run-all.sh` |
-| Go 测试 + 覆盖率（Core） | 有 `go.mod` 后：`go test -count=1 -covermode=atomic -coverpkg=./core/... -coverprofile=coverage.out ./test/core/...` 且 `go tool cover -func=coverage.out` 达 [`testing.md`](testing.md) 门槛 |
+| Go 测试 + 覆盖率（Core） | `go test -count=1 -covermode=atomic -coverpkg=./core/...,./internal/core/... -coverprofile=coverage.out ./test/core/...` 且 `go tool cover -func=coverage.out` 达 [`testing.md`](testing.md) 门槛 |
 | 覆盖率 HTML（可选） | `go tool cover -html=coverage.out` |
 
 尚无 `go.mod` 时：上表 Go 命令待模块初始化后启用；策略已定，不改为源码旁测试。
+
+注释骨架生成（`scripts/gen-comment-stubs`）与缺注释 lint 将随后补齐；见 [`comments.md`](comments.md)。
 
 ## 质量门
 

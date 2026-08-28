@@ -18,6 +18,7 @@
 | [`docs/testing.md`](testing.md) | 测试镜像目录、覆盖率、push 前必测 | 单个用例步骤说明书 |
 | [`docs/logging.md`](logging.md) | slog 级别与字段约定 | 第三方日志库教程 |
 | [`docs/comments.md`](comments.md) | 中文注释与文件头模板 | 把专篇全文粘进源码 |
+| [`docs/code-structure.md`](code-structure.md) | 包目录、api/internal、接口与实现命名 | 逐步实现 plan |
 
 ## 根 AGENTS.md 书写原则
 

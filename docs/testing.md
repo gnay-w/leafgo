@@ -41,13 +41,13 @@ Go 默认是源码旁 `*_test.go`。本仓**不用**该默认：测试与实现�
 
 ```bash
 go test -count=1 -covermode=atomic \
-  -coverpkg=./core/... \
+  -coverpkg=./core/...,./internal/core/... \
   -coverprofile=coverage.out \
   ./test/core/...
 go tool cover -func=coverage.out
 ```
 
-- **门槛（提案，实现落地前可再调）：** `./core/...` 语句覆盖率 **≥ 80%**；未达标视为测试门失败。
+- **门槛：** `./core/...` 与 `./internal/core/...` 合计语句覆盖率 **≥ 80%**；未达标视为测试门失败。
 - 改契约/核心路径时，覆盖率不得无故下降（棘轮：只升不降或 PR 说明例外）。
 
 ## 提交 / push 前

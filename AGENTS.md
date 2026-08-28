@@ -20,7 +20,8 @@ Go 生产向应用框架：先做 Core IoC，解决 Spring 问题域但不抄 Ja
 | [`docs/development.md`](docs/development.md) | 本地命令与质量门 |
 | [`docs/testing.md`](docs/testing.md) | 测试布局、覆盖率、push 前必测 |
 | [`docs/logging.md`](docs/logging.md) | 日志级别、详细度、slog 约定 |
-| [`docs/comments.md`](docs/comments.md) | 中文注释、文件头模板 |
+| [`docs/comments.md`](docs/comments.md) | 中文注释、文件头、Package 形式、骨架+lint |
+| [`docs/code-structure.md`](docs/code-structure.md) | 目录拆分、api 与 internal 实现、命名 |
 | [`docs/postmortem/`](docs/postmortem/README.md) | 事故 → 护栏 |
 | [`.agents/notes/`](.agents/notes/README.md) | 决策记忆 |
 | [`docs/core-ioc.md`](docs/core-ioc.md) | Core IoC 现行契约 |
@@ -39,7 +40,7 @@ Go 生产向应用框架：先做 Core IoC，解决 Spring 问题域但不抄 Ja
 ### Core IoC
 - 现行契约：[`docs/core-ioc.md`](docs/core-ioc.md)。组装大于继承；显式注册 + 构造函数注入为主。
 - **确认门：** 新增或重命名任何类型、接口、导出符号及文档中的能力命名，**必须先与维护者确认**；未确认不得写入专篇定稿或实现。
-- 测试：[`docs/testing.md`](docs/testing.md)。日志：[`docs/logging.md`](docs/logging.md)。注释：[`docs/comments.md`](docs/comments.md)（全中文 + 文件头）。
+- 测试：[`docs/testing.md`](docs/testing.md)。日志：[`docs/logging.md`](docs/logging.md)。注释：[`docs/comments.md`](docs/comments.md)。结构：[`docs/code-structure.md`](docs/code-structure.md)（只依赖 api，实现在 internal）。
 - 不把 `docs/specs/` 当现行行为权威。
 
 ## 质量门

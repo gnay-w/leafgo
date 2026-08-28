@@ -4,76 +4,70 @@
 
 ## 总则
 
-1. **全中文**（文件头、包注释、导出/非导出符号、关键逻辑说明）。
+1. **全中文**（文件头、类型/方法/参数说明、关键逻辑；标识符除外）。
 2. **新建文件必须有文件头注释**：说明本文件职责、边界、与其它文件关系；禁止空头文件。
 3. **为什么优先于是什么**：写契约、并发假设、调用时机、易错点；禁止复述代码的废话注释。
 4. **复杂契约链到 `docs/`**：注释里用相对仓库根的路径点名专篇（如 `docs/core-ioc.md`），不在源码里贴长文。
-5. **导出符号也要有中文说明**（本仓不以英文 Godoc 为必须；若工具链以后要求导出注释，仍保持中文）。
+5. **每个**类型、方法、以及方法/函数的**参数与返回值**均须有中文说明（可写在方法注释的分项里）。
+6. **包注释格式（硬）：** 必须形如 `Package <包名> …`（`staticcheck`/习惯要求）；其后可用中文描述。包说明放 `doc.go`（或紧挨 `package` 的块），与文件头分工：文件头说本文件，包注释说本包。
+7. **骨架生成 + lint：** 允许用 `go generate`/脚本为缺注释符号生成中文骨架，再以 lint/门禁拒绝长期空骨架；骨架不是终态文档。工具命令见 [`development.md`](development.md)（落地后补全）。
+8. 目录与接口/实现放置见 [`code-structure.md`](code-structure.md)。
 
 ## 文件头模板（必用）
 
-每个新建的 `.go` 生产文件、测试文件、脚本（若团队约定）在 package 子句**之前**使用：
+每个新建的 `.go` 生产文件、测试文件在 package 子句**之前**使用文件头；**另**在 `doc.go` 写包注释：
 
 ```go
-// <简短标题：本文件做什么>
+// Package core 提供 leafgo IoC 对外门面（New* 返回 api 接口）。
 //
-// <1～3 句：职责、不负责什么、关键协作对象。>
-// 更完整的行为契约见 docs/<专篇>.md（若本文件涉及该域）。
+// 行为契约见 docs/core-ioc.md；结构见 docs/code-structure.md。
 package core
 ```
 
-最小合格示例：
+单文件（非 doc.go）文件头示例：
 
 ```go
-// container.go — IoC 主门面 Container 的实现。
+// new.go — 构造默认 IoC 实现并返回 api.Container。
 //
-// 负责登记、获取、Start/Stop 的编排；不负责具体业务对象逻辑。
-// 契约见 docs/core-ioc.md；日志约定见 docs/logging.md。
+// 不包含登记/解析算法；实现位于 internal/core/container。
 package core
 ```
 
 测试文件头示例：
 
 ```go
-// container_test.go — 针对 core.Container 的黑盒测试。
+// container_test.go — 针对 core 门面与 api.Container 的黑盒测试。
 //
-// 路径镜像生产代码；布局与覆盖率见 docs/testing.md。
+// 路径镜像；布局见 docs/testing.md。
 package core_test
 ```
 
 ## 包级注释
 
-每个生产包保留包说明（可在 `doc.go` 或包内主文件）：
-
 ```go
-// Package core 实现 leafgo 的 IoC 内核（Container、Descriptor、OnDemand 等）。
+// Package api 定义 IoC 对外接口（Registrar、Lifecycle、Container 等）。
 //
-// 详细契约见 docs/core-ioc.md。
-package core
+// 无实现；实现见 internal/core/<产品>。契约见 docs/core-ioc.md。
+package api
 ```
 
-（包行上方的包注释按 Go 习惯紧挨 `package`；若与文件头合并，保证「文件职责」与「包职责」都说清，避免只有一句空话。）
+**禁止**不以 `Package` 开头的包注释（例如只写 `// core 包…`）。
 
-## 符号注释模板
+## 符号与参数注释模板
 
 ```go
-// Container 是 IoC 主门面：登记、获取、启动与停止。
+// Registrar 提供启动前的显式登记能力。
+type Registrar interface {
+	// Register 登记一个构造函数或工厂。
+	//
+	// ctor 必须是函数；冲突登记返回错误。
+	Register(ctor any) error
+}
+
+// Get 从 resolver 按类型取出实例。
 //
-// Start 成功后禁止 Register；Stop 开始后禁止新的 Get。
-// 完整约定见 docs/core-ioc.md。
-type Container struct{}
-
-// Register 在启动前登记一条创建方式。
-// 冲突的 Descriptor 返回错误。详见 docs/core-ioc.md。
-func (c *Container) Register(/* ... */) error {
-```
-
-非导出：
-
-```go
-// resolveGraph 构建依赖图，供校验与创建排序。
-// 调用方必须已持有 c.mu。
-func (c *Container) resolveGraph() { /* ... */ }
+// resolver 为已 Start 的解析源；类型参数为登记时的结果类型。
+func Get[T any] (resolver Resolver) (T, error)
 ```
 
 ## 禁止

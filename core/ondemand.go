@@ -1,25 +1,30 @@
-// ondemand.go — OnDemand：需要时再向容器解析依赖。
+// ondemand.go — OnDemand：需要时再向 Resolver 取依赖。
 //
-// 用于破环与每次获取新的 Prototype；契约见 docs/core-ioc.md。
+// 用于破环与按需获取；契约见 docs/core-ioc.md。
 package core
 
-import "fmt"
+import (
+	"fmt"
 
-// OnDemand 表示延迟解析的依赖：调用 Get 时才向 Container 取实例。
+	"github.com/gnay-w/leafgo/core/api"
+)
+
+// OnDemand 表示延迟解析的依赖。
 type OnDemand[T any] struct {
-	c *Container
+	// resolver 是已绑定的解析源。
+	resolver api.Resolver
 }
 
-// NewOnDemand 绑定到指定 Container，供按需 Get。
-func NewOnDemand[T any](c *Container) OnDemand[T] {
-	return OnDemand[T]{c: c}
+// NewOnDemand 绑定到指定 Resolver，供按需 Get。
+func NewOnDemand[T any] (resolver api.Resolver) OnDemand[T] {
+	return OnDemand[T]{resolver: resolver}
 }
 
 // Get 按需解析并返回 T。
-func (o OnDemand[T]) Get() (T, error) {
-	if o.c == nil {
+func (onDemand OnDemand[T]) Get() (T, error) {
+	if onDemand.resolver == nil {
 		var zero T
-		return zero, fmt.Errorf("leafgo/core: OnDemand 未绑定 Container")
+		return zero, fmt.Errorf("leafgo/core: OnDemand 未绑定 Resolver")
 	}
-	return Get[T](o.c)
+	return Get[T](onDemand.resolver)
 }
