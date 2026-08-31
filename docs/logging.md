@@ -1,11 +1,12 @@
 # 日志策略
 
-本文件是 leafgo **怎么打日志** 的唯一正文（级别、内容、注入方式）。命令与门见 [`development.md`](development.md)。
+本文件是 leafgo **怎么打日志** 的唯一正文（级别、内容、入口）。命令与门见 [`development.md`](development.md)。
 
 ## 选型
 
 - 使用标准库 **`log/slog`**（级别、结构化字段、可替换 Handler）。
-- `Container`（及后续子系统）**注入** `*slog.Logger`；未注入时用合理默认（见下），禁止业务里 `fmt.Println` / 无级别的乱打。
+- **项目统一入口** [`internal/infra/log.go`](../internal/infra/log.go)：子系统调用 `infra.Debug` / `Info` / `Warn` / `Error`，**不**在 `Container` 等实现上再注入或持有 `*slog.Logger`。
+- 进程启动可用门面 `core.WithLogger` → `infra.SetLogger`；未设置时用 `slog.Default()`。禁止业务里 `fmt.Println` / 无级别的乱打。
 - 第一版不强绑 zap/logrus；若需对接，用 slog Handler 适配，不把第三方 API 泄漏进 Core 导出面。
 
 ## 级别（都要用）
@@ -23,7 +24,7 @@
 
 - 默认 Logger：至少输出 **Info 及以上**（Info / Warn / Error），保证启停与失败可读。
 - **Debug 默认关闭**（Handler 级别过滤）；排障时把级别调到 Debug，即可看到登记/解析/钩子进出等细轨迹。
-- 需要「默认就很细」的环境（本地开发）可在构造 `Container` 时传入 `Level=Debug` 的 Logger。
+- 需要「默认就很细」的环境（本地开发）可在进程启动时用 `core.WithLogger` 传入 `Level=Debug` 的 Logger。
 
 ## 字段约定（结构化）
 
@@ -40,7 +41,7 @@
 ## 与错误、测试的关系
 
 - 日志 **不替代** `error` 返回；调用方仍以 error 为准。
-- 测试可注入记录型 Handler：断言某 `op`+级别曾出现，或关键字段存在；避免对整句文案脆匹配。
+- 测试可通过 `core.WithLogger` 换成记录型 Handler：断言某 `op`+级别曾出现，或关键字段存在；避免对整句文案脆匹配。
 - 并发路径打日志须可接受；不得因日志引入死锁（不在持锁时同步打到可能重入容器的 Handler）。
 
 ## 明确不做（第一阶段）

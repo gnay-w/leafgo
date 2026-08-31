@@ -32,3 +32,9 @@ Status: proposed
 
 - 子包变多后测试与 coverpkg 路径要改（`./internal/core/...` + 门面）。  
 - `api.Container` 与内部 `container.Container` 同名不同包，文档须写清以免新人混淆。
+
+## Related
+
+- **层内递归**按职责子目录拆分（已归档）：[`../../archived/architecture/2026-08-31-recursive-subdir-field-ownership.md`](../../archived/architecture/2026-08-31-recursive-subdir-field-ownership.md)
+- **小组件 type 持字段**（已归档）：[`../../archived/architecture/2026-08-31-container-flat-pkg-project-infra.md`](../../archived/architecture/2026-08-31-container-flat-pkg-project-infra.md)
+- **现行：** dig 式状态在 Container + 按操作分文件 + 项目 infra 日志：[`../../implemented/architecture/2026-08-31-container-dig-style-layout.md`](../../implemented/architecture/2026-08-31-container-dig-style-layout.md)

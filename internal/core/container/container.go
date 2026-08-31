@@ -1,10 +1,10 @@
 // Package container 是 IoC 的默认实现（产品名 container）。
 //
-// 本文件含结构体、New 与配置；仓外勿依赖。契约见 docs/core-ioc.md。
+// 同包按操作分文件；可变状态集中在 Container（对齐 dig 习惯）。
+// 仓外勿依赖。契约见 docs/core-ioc.md；布局见 docs/code-structure.md。
 package container
 
 import (
-	"log/slog"
 	"reflect"
 	"sync"
 
@@ -13,14 +13,13 @@ import (
 
 // Container 是默认 IoC 实现结构体。
 //
-// 对外通过 api.Container 使用；本类型留在 internal。
+// 对外通过 api.Container 使用；本类型留在 internal。日志走项目 infra。
 type Container struct {
-	mu             sync.RWMutex
-	log            *slog.Logger
-	state          runState
-	byType         map[reflect.Type]*registration
-	order          []*registration
-	instanceHooks  []api.InstanceHook
+	mu     sync.RWMutex
+	state  runState
+	byType map[reflect.Type]*registration
+	order  []*registration
+	hooks  []api.InstanceHook
 }
 
 // runState 表示容器运行阶段。
@@ -33,22 +32,9 @@ const (
 	stateStopped
 )
 
-// Config 是创建默认实现时的配置。
-type Config struct {
-	// Logger 为 slog 日志；nil 时使用 slog.Default()。
-	Logger *slog.Logger
-}
-
 // New 创建处于组装期的默认实现。
-//
-// config.Logger 为 nil 时使用 slog.Default()。
-func New(config Config) *Container {
-	log := config.Logger
-	if log == nil {
-		log = slog.Default()
-	}
+func New() *Container {
 	return &Container{
-		log:    log,
 		state:  stateAssembling,
 		byType: make(map[reflect.Type]*registration),
 	}

@@ -8,7 +8,7 @@ Core 需要可观测的启动/装配/失败轨迹；仅靠返回 error 或「失
 
 ## Proposal
 
-- 采用 `log/slog`，可注入 `*slog.Logger`。
+- 采用 `log/slog`；**项目统一**经 `internal/infra` 打日志（见后续 Decision / [`docs/logging.md`](../../../../docs/logging.md)），不在各实现上再持有 Logger。
 - **多等级都用：** Debug（细轨迹）/ Info（启停与阶段里程碑）/ Warn / Error（失败，与 error 返回并存）。
 - 默认输出 **Info+**；Debug 可开，用于登记、解析、钩子进出、OnDemand、Prototype 等详细路径。
 - 结构化字段：`component` / `op` / `phase` / `type` / `name` / `err` 等。

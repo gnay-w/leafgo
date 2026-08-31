@@ -1,4 +1,4 @@
-// Package container 的 resolve.go：Resolver 与实例创建。
+// Package container 的 resolve.go：按类型解析与实例创建。
 //
 // 契约见 docs/core-ioc.md。
 package container
@@ -9,37 +9,38 @@ import (
 	"reflect"
 
 	"github.com/gnay-w/leafgo/core/api"
+	"github.com/gnay-w/leafgo/internal/infra"
 )
 
 // ResolveByType 按类型取出实例；仅在 Running 状态可用。
-func (container *Container) ResolveByType(typ reflect.Type) (any, error) {
-	container.mu.Lock()
-	defer container.mu.Unlock()
-	if container.state != stateRunning {
+func (c *Container) ResolveByType(typ reflect.Type) (any, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.state != stateRunning {
 		return nil, fmt.Errorf("leafgo/core: Get 仅在 Start 成功后可用")
 	}
-	reg, ok := container.byType[typ]
+	reg, ok := c.byType[typ]
 	if !ok {
 		return nil, fmt.Errorf("leafgo/core: 未登记类型 %s", typ)
 	}
-	return container.obtainLocked(context.Background(), reg)
+	return c.obtain(context.Background(), reg)
 }
 
-// obtainLocked 获取已有单例或创建新实例。
-func (container *Container) obtainLocked(ctx context.Context, reg *registration) (any, error) {
+// obtain 获取已有单例或创建新实例（调用方须已持写锁）。
+func (c *Container) obtain(ctx context.Context, reg *registration) (any, error) {
 	if reg.public.Scope == api.ScopeSingleton && reg.instance != nil {
 		return reg.instance, nil
 	}
-	return container.createSingletonLocked(ctx, reg)
+	return c.createSingleton(ctx, reg)
 }
 
-// createSingletonLocked 调用构造、依赖注入与 OnStart，并按需缓存单例。
-func (container *Container) createSingletonLocked(ctx context.Context, reg *registration) (any, error) {
+// createSingleton 调用构造、依赖注入与 OnStart，并按需缓存单例（调用方须已持写锁）。
+func (c *Container) createSingleton(ctx context.Context, reg *registration) (any, error) {
 	if reg.instance != nil {
 		return reg.instance, nil
 	}
-	container.log.Debug("create", "component", "container", "op", "create", "type", reg.public.Type.String())
-	args, err := container.resolveConstructorArgsLocked(ctx, reg)
+	infra.Debug("create", "component", "container", "op", "create", "type", reg.public.Type.String())
+	args, err := c.resolveConstructorArgs(ctx, reg)
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +48,7 @@ func (container *Container) createSingletonLocked(ctx context.Context, reg *regi
 	if err != nil {
 		return nil, err
 	}
-	if err := container.invokeStarter(ctx, inst); err != nil {
+	if err := c.invokeStarter(ctx, inst); err != nil {
 		return nil, err
 	}
 	if reg.public.Scope == api.ScopeSingleton {
@@ -56,15 +57,15 @@ func (container *Container) createSingletonLocked(ctx context.Context, reg *regi
 	return inst, nil
 }
 
-// resolveConstructorArgsLocked 解析构造参数依赖。
-func (container *Container) resolveConstructorArgsLocked(ctx context.Context, reg *registration) ([]reflect.Value, error) {
+// resolveConstructorArgs 解析构造参数依赖（调用方须已持写锁）。
+func (c *Container) resolveConstructorArgs(ctx context.Context, reg *registration) ([]reflect.Value, error) {
 	args := make([]reflect.Value, len(reg.dependencyTypes))
 	for i, dep := range reg.dependencyTypes {
-		depReg, ok := container.byType[dep]
+		depReg, ok := c.byType[dep]
 		if !ok {
 			return nil, fmt.Errorf("leafgo/core: 缺少依赖 %s", dep)
 		}
-		inst, err := container.obtainLocked(ctx, depReg)
+		inst, err := c.obtain(ctx, depReg)
 		if err != nil {
 			return nil, err
 		}
@@ -90,7 +91,7 @@ func callConstructor(ctor reflect.Value, args []reflect.Value) (any, error) {
 }
 
 // invokeStarter 若实例实现 Starter 则调用 OnStart。
-func (container *Container) invokeStarter(ctx context.Context, inst any) error {
+func (c *Container) invokeStarter(ctx context.Context, inst any) error {
 	starter, ok := inst.(api.Starter)
 	if !ok {
 		return nil

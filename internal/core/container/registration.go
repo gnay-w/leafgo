@@ -1,4 +1,4 @@
-// Package container 的 registration.go：内部登记项与从构造函数解析。
+// Package container 的 registration.go：一条登记定义（≈ BeanDefinition）。
 //
 // 公开视图见 api.Descriptor。
 package container
@@ -10,7 +10,7 @@ import (
 	"github.com/gnay-w/leafgo/core/api"
 )
 
-// registration 是一条内部登记。
+// registration 是一条内部登记定义。
 type registration struct {
 	// public 是对外描述视图。
 	public api.Descriptor

@@ -13,19 +13,22 @@
 ```text
 core/                      # 对外薄门面：Package core …；New* 返回 api 接口
   doc.go
-  new.go                   # New / NewContainer → api.Container
+  new.go                   # New → api.Container；WithLogger → infra
   get.go                   # 包级泛型 Get，入参 api.Resolver（若需要）
 
 core/api/                  # 仅接口与必要的纯类型（无业务实现）
-  container.go             # 组合门面接口 Container（嵌入 Registrar 等）
+  container.go
   registrar.go
   lifecycle.go
   resolver.go
   hooks.go
-  …                        # 不用包名 interface（与关键字撞车，且不如 api 常见）
+  …                        # 不用包名 interface
 
-internal/core/             # 实现；按「实现产品」分子目录，不是按接口名
-  container/               # 默认实现（结构体可叫 Container）
+internal/infra/            # 项目级基础设施（非某一实现私有）
+  log.go                   # 统一 slog 入口
+
+internal/core/             # 实现；按「实现产品」分子目录
+  container/               # 默认实现：同包多文件（见下）
   …                        # 未来其它实现：如 simple/、readonly/ 等
 ```
 
@@ -35,8 +38,27 @@ internal/core/             # 实现；按「实现产品」分子目录，不是
 
 ```text
 core（门面） → internal/core/<实现> → core/api
+core（门面） → internal/infra          # 如 WithLogger
+internal/core/<实现> → internal/infra  # 打日志等
 应用代码     → core、core/api
 ```
+
+## 产品包内怎么拆（dig 式）
+
+默认实现等**产品包**：**同包多文件，按操作/阶段拆**；可变状态集中在组合根类型（如 `Container`）上，同包内直接读写字段是常态（对齐 dig；Spring 则是状态在 BeanFactory 主体上）。  
+单条定义可单独 type（如 `registration` ≈ BeanDefinition）。  
+**不要**为每个字段再抽 `gate`/`registry` 假所有者，也**不要** `./register.go` + `register/register.go` 双层。  
+项目共用能力（日志）进 **`internal/infra`**。
+
+| 规则 | 含义 |
+|---|---|
+| 状态在组合根 | `mu` / `state` / `byType` / `order` 等挂在 `Container`（或将来确有必要的一层 Scope） |
+| 按操作分文件 | `register.go` / `resolve.go` / `lifecycle.go`…，避免单文件过大 |
+| 定义对象可独立 | 一条登记/BeanDefinition 用独立 type + 文件 |
+| 日志 | 只走 `internal/infra`；实现不注入/不持有 Logger |
+| 对外不变 | 应用只依赖 `core` / `core/api` |
+
+why / 对照 Spring·dig 见 [`.agents/notes/implemented/architecture/2026-08-31-container-dig-style-layout.md`](../.agents/notes/implemented/architecture/2026-08-31-container-dig-style-layout.md)。
 
 ## 接口 vs 实现：怎么区分
 
